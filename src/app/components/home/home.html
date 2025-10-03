@@ -1,0 +1,218 @@
+<div class="container-fluid mt-4">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="d-flex flex-column align-items-center">
+      <div class="spinner-border text-primary mb-4" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <div class="loading-text">
+        <h4 class="text-primary mb-2">
+          <i class="fas fa-cog fa-spin me-2"></i>
+          Loading your dashboard...
+        </h4>
+        <p class="text-muted">
+          <i class="fas fa-clock me-1"></i>
+          Please wait while we prepare your data
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="welcome-card fade-in-up">
+          <h2 class="mb-2">
+            {{ getGreeting() }}, {{ user?.name || user?.username }}! 
+            <i class="fas fa-hand-wave ms-2" style="color: #ffd700;"></i>
+          </h2>
+          <p class="text-muted mb-0">
+            Welcome to your {{ isAdmin() ? 'admin' : 'banking' }} dashboard
+            <i class="fas fa-chart-line ms-2"></i>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div *ngIf="isAdmin()">
+      <!-- Admin Statistics Cards -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+          <div class="stat-card bg-primary">
+            <div class="stat-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{ totalCustomers }}</h3>
+              <p>Total Customers</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="stat-card bg-success">
+            <div class="stat-icon">
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{ totalAccounts }}</h3>
+              <p>Total Accounts</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="stat-card bg-info">
+            <div class="stat-icon">
+              <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{ totalTransactions }}</h3>
+              <p>Total Transactions</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <div class="stat-card bg-warning">
+            <div class="stat-icon">
+              <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="stat-content">
+              <h3 class="balance-amount">{{ formatCurrency(totalBalance) }}</h3>
+              <p>Total Balance</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Quick Actions -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-bolt me-2"></i>Quick Actions
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <a routerLink="/customers" class="action-link">
+                    <div class="action-card">
+                      <i class="fas fa-user-plus fa-2x mb-2"></i>
+                      <h6>Manage Customers</h6>
+                      <p class="text-muted small">Add, edit, or view customers</p>
+                    </div>
+                  </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <a routerLink="/accounts" class="action-link">
+                    <div class="action-card">
+                      <i class="fas fa-university fa-2x mb-2"></i>
+                      <h6>Manage Accounts</h6>
+                      <p class="text-muted small">Create and manage accounts</p>
+                    </div>
+                  </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <a routerLink="/transactions" class="action-link">
+                    <div class="action-card">
+                      <i class="fas fa-chart-line fa-2x mb-2"></i>
+                      <h6>View Transactions</h6>
+                      <p class="text-muted small">Monitor all transactions</p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div *ngIf="!isAdmin()">
+      <!-- User Statistics Cards -->
+      <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+          <div class="stat-card bg-primary">
+            <div class="stat-icon">
+              <i class="fas fa-credit-card"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{ userAccountsCount }}</h3>
+              <p>My Accounts</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <div class="stat-card bg-success">
+            <div class="stat-icon">
+              <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="stat-content">
+              <h3 class="balance-amount">{{ formatCurrency(totalBalance) }}</h3>
+              <p>Total Balance</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <div class="stat-card bg-info">
+            <div class="stat-icon">
+              <i class="fas fa-exchange-alt"></i>
+            </div>
+            <div class="stat-content">
+              <h3>{{ userTransactionsCount }}</h3>
+              <p>Total Transactions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Quick Actions -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="fas fa-bolt me-2"></i>Quick Actions
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <a routerLink="/accounts" class="action-link">
+                    <div class="action-card">
+                      <i class="fas fa-credit-card fa-2x mb-2"></i>
+                      <h6>My Accounts</h6>
+                      <p class="text-muted small">Manage your bank accounts</p>
+                    </div>
+                  </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <a routerLink="/accounts" class="action-link">
+                    <div class="action-card">
+                      <i class="fas fa-eye fa-2x mb-2"></i>
+                      <h6>View My Accounts</h6>
+                      <p class="text-muted small">Check balances and manage accounts</p>
+                    </div>
+                  </a>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <a routerLink="/transactions" class="action-link">
+                    <div class="action-card">
+                      <i class="fas fa-history fa-2x mb-2"></i>
+                      <h6>Transaction History</h6>
+                      <p class="text-muted small">View your transaction history</p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

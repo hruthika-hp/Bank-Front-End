@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Data Flow Test</title>
+</head>
+<body>
+    <h2>Testing User Data Flow for Asha</h2>
+    <div id="results"></div>
+
+    <script>
+        async function testUserDataFlow() {
+            const results = document.getElementById('results');
+            
+            try {
+                // Step 1: Login as Asha
+                results.innerHTML += '<p><strong>Step 1: Testing login...</strong></p>';
+                const loginResponse = await fetch('http://localhost:8080/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'Asha', password: 'Asha123' })
+                });
+                const user = await loginResponse.json();
+                results.innerHTML += `<p>✅ Login successful: ${JSON.stringify(user)}</p>`;
+                
+                // Step 2: Get customers to find customerId
+                results.innerHTML += '<p><strong>Step 2: Finding customer ID...</strong></p>';
+                const customersResponse = await fetch('http://localhost:8080/customers');
+                const customers = await customersResponse.json();
+                const customer = customers.find(c => c.name === user.username);
+                results.innerHTML += `<p>✅ Found customer: ${JSON.stringify(customer)}</p>`;
+                
+                // Step 3: Get accounts for this customer
+                if (customer) {
+                    results.innerHTML += '<p><strong>Step 3: Getting accounts...</strong></p>';
+                    const accountsResponse = await fetch(`http://localhost:8080/accounts/customer/${customer.id}`);
+                    const accounts = await accountsResponse.json();
+                    results.innerHTML += `<p>✅ Found accounts: ${JSON.stringify(accounts)}</p>`;
+                    
+                    // Final enriched user object
+                    const enrichedUser = { ...user, customerId: customer.id };
+                    results.innerHTML += `<p><strong>✅ Final user object that frontend should have:</strong><br>${JSON.stringify(enrichedUser, null, 2)}</p>`;
+                } else {
+                    results.innerHTML += '<p>❌ No matching customer found!</p>';
+                }
+                
+            } catch (error) {
+                results.innerHTML += `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Run test when page loads
+        testUserDataFlow();
+    </script>
+</body>
+</html>

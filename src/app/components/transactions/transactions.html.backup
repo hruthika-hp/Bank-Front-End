@@ -1,0 +1,170 @@
+<!-- Modern Transactions Dashboard -->
+<div class="transactions-container">
+  <!-- Enhanced Header with Statistics -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1 class="header-title">
+          <i class="fas fa-exchange-alt header-icon"></i>
+          {{ isAdmin() ? 'All Transactions' : 'My Transactions' }}
+        </h1>
+        <p class="header-subtitle">Complete transaction history and analytics</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-badge">
+          <i class="fas fa-receipt"></i>
+          <span>{{ transactions.length }} Total</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Dashboard -->
+  <div *ngIf="!loading" class="stats-dashboard">
+    <div class="stats-row">
+      <div class="stat-card stat-total">
+        <div class="stat-icon">
+          <i class="fas fa-list-alt"></i>
+        </div>
+        <div class="stat-content">
+          <h3>{{ transactions.length }}</h3>
+          <p>Total Transactions</p>
+        </div>
+        <div class="stat-trend">
+          <i class="fas fa-arrow-up"></i>
+        </div>
+      </div>
+      
+      <div class="stat-card stat-deposits">
+        <div class="stat-icon">
+          <i class="fas fa-plus-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h3>{{ getDepositsCount() }}</h3>
+          <p>Deposits</p>
+        </div>
+        <div class="stat-amount">
+          <span class="amount-value">{{ formatCurrency(getTotalDeposits()) }}</span>
+        </div>
+      </div>
+      
+      <div class="stat-card stat-withdrawals">
+        <div class="stat-icon">
+          <i class="fas fa-minus-circle"></i>
+        </div>
+        <div class="stat-content">
+          <h3>{{ getWithdrawalsCount() }}</h3>
+          <p>Withdrawals</p>
+        </div>
+        <div class="stat-amount">
+          <span class="amount-value">{{ formatCurrency(getTotalWithdrawals()) }}</span>
+        </div>
+      </div>
+      
+      <div class="stat-card stat-net">
+        <div class="stat-icon">
+          <i class="fas fa-balance-scale"></i>
+        </div>
+        <div class="stat-content">
+          <h3 [class.text-success]="getNetAmount() >= 0" [class.text-danger]="getNetAmount() < 0">
+            {{ formatCurrency(getNetAmount()) }}
+          </h3>
+          <p>Net Amount</p>
+        </div>
+        <div class="stat-trend" [class.trend-up]="getNetAmount() >= 0" [class.trend-down]="getNetAmount() < 0">
+          <i [class]="getNetAmount() >= 0 ? 'fas fa-arrow-up' : 'fas fa-arrow-down'"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Enhanced Filters Panel -->
+  <div class="filters-panel">
+    <div class="panel-header">
+      <h3 class="panel-title">
+        <i class="fas fa-filter"></i>
+        Filter Transactions
+      </h3>
+      <button 
+        type="button" 
+        class="clear-filters-btn"
+        (click)="clearFilters()"
+        [disabled]="!hasActiveFilters()"
+        title="Clear all filters">
+        <i class="fas fa-times"></i>
+        Clear All
+      </button>
+    </div>
+    
+    <div class="filters-content">
+      <form [formGroup]="filterForm" class="filter-form">
+        <!-- Customer Filter (Admin only) -->
+        <div *ngIf="isAdmin()" class="filter-group">
+          <label for="customerId" class="filter-label">
+            <i class="fas fa-user"></i>
+            Filter by Customer
+          </label>
+          <div class="filter-input-wrapper">
+            <select class="filter-select" id="customerId" formControlName="customerId">
+              <option value="">All Customers</option>
+              <option *ngFor="let customer of customers" [value]="customer.id">
+                {{ customer.name }}
+              </option>
+            </select>
+            <i class="fas fa-chevron-down select-arrow"></i>
+          </div>
+        </div>
+        
+        <!-- Account Filter -->
+        <div class="filter-group">
+          <label for="accountId" class="filter-label">
+            <i class="fas fa-credit-card"></i>
+            Filter by Account
+          </label>
+          <div class="filter-input-wrapper">
+            <select class="filter-select" id="accountId" formControlName="accountId">
+              <option value="">All Accounts</option>
+              <option *ngFor="let account of accounts" [value]="account.id">
+                Account {{ account.id }} - {{ account.accountType }}
+              </option>
+            </select>
+            <i class="fas fa-chevron-down select-arrow"></i>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+  <!-- Modern Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-content">
+      <div class="loading-spinner">
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+        <div class="spinner-ring"></div>
+      </div>
+      <h3 class="loading-title">Loading Transactions</h3>
+      <p class="loading-subtitle">Fetching your transaction history...</p>
+    </div>
+  </div>
+
+  <!-- Modern Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <div class="error-content">
+      <div class="error-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <h3 class="error-title">Unable to Load Transactions</h3>
+      <p class="error-message">{{ error }}</p>
+      <button class="retry-btn" (click)="loadData()">
+        <i class="fas fa-redo"></i>
+        Try Again
+      </button>
+    </div>
+  </div>
+
+            <!-- Enhanced Transactions Table -->\n  <div *ngIf=\"!loading && !error\" class=\"transactions-table-container\">\n    <div class=\"table-header\">\n      <h3 class=\"table-title\">\n        <i class=\"fas fa-table\"></i>\n        Transaction History\n      </h3>\n      <div class=\"table-actions\">\n        <span class=\"results-count\">{{ transactions.length }} transactions found</span>\n      </div>\n    </div>\n\n    <!-- Modern Table -->\n    <div class=\"table-wrapper\">\n      <table class=\"modern-table\">\n        <thead>\n          <tr class=\"table-header-row\">\n            <th class=\"th-id\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-hashtag\"></i>\n                <span>ID</span>\n              </div>\n            </th>\n            <th *ngIf=\"isAdmin()\" class=\"th-account\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-credit-card\"></i>\n                <span>Account</span>\n              </div>\n            </th>\n            <th class=\"th-customer\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-user\"></i>\n                <span>Customer</span>\n              </div>\n            </th>\n            <th *ngIf=\"!isAdmin()\" class=\"th-account\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-credit-card\"></i>\n                <span>Account</span>\n              </div>\n            </th>\n            <th class=\"th-type\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-tag\"></i>\n                <span>Type</span>\n              </div>\n            </th>\n            <th class=\"th-amount\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-dollar-sign\"></i>\n                <span>Amount</span>\n              </div>\n            </th>\n            <th class=\"th-date\">\n              <div class=\"th-content\">\n                <i class=\"fas fa-calendar\"></i>\n                <span>Date</span>\n              </div>\n            </th>\n          </tr>\n        </thead>\n        <tbody>\n          <tr *ngFor=\"let transaction of transactions; let i = index\" \n              class=\"table-row\" \n              [class.row-even]=\"i % 2 === 0\"\n              [attr.data-transaction-id]=\"transaction.id\">\n            \n            <td class=\"td-id\">\n              <div class=\"cell-content\">\n                <span class=\"transaction-id-badge\">#{{ transaction.id }}</span>\n              </div>\n            </td>\n            \n            <td *ngIf=\"isAdmin()\" class=\"td-account\">\n              <div class=\"cell-content\">\n                <span class=\"account-badge\">{{ transaction.accountId }}</span>\n              </div>\n            </td>\n            \n            <td class=\"td-customer\">\n              <div class=\"cell-content\">\n                <div class=\"customer-info\">\n                  <i class=\"fas fa-user-circle customer-avatar\"></i>\n                  <span class=\"customer-name\">{{ getCustomerNameByAccountId(transaction.accountId) }}</span>\n                </div>\n              </div>\n            </td>\n            \n            <td *ngIf=\"!isAdmin()\" class=\"td-account\">\n              <div class=\"cell-content\">\n                <span class=\"account-badge\">{{ transaction.accountId }}</span>\n              </div>\n            </td>\n            \n            <td class=\"td-type\">\n              <div class=\"cell-content\">\n                <span class=\"transaction-type-badge\" \n                      [class.type-deposit]=\"transaction.type === 'DEPOSIT'\"\n                      [class.type-withdraw]=\"transaction.type === 'WITHDRAW'\">\n                  <i [class]=\"transaction.type === 'DEPOSIT' ? 'fas fa-plus' : 'fas fa-minus'\"></i>\n                  {{ transaction.type }}\n                </span>\n              </div>\n            </td>\n            \n            <td class=\"td-amount\">\n              <div class=\"cell-content\">\n                <span class=\"amount-display\" \n                      [class.amount-positive]=\"transaction.type === 'DEPOSIT'\"\n                      [class.amount-negative]=\"transaction.type === 'WITHDRAW'\">\n                  <span class=\"amount-symbol\">{{ transaction.type === 'DEPOSIT' ? '+' : '-' }}</span>\n                  <span class=\"amount-value\">{{ formatCurrency(transaction.amount) }}</span>\n                </span>\n              </div>\n            </td>\n            \n            <td class=\"td-date\">\n              <div class=\"cell-content\">\n                <div class=\"date-info\">\n                  <span class=\"date-primary\">{{ transaction.date | date:'MMM d, y' }}</span>\n                  <span class=\"date-time\">{{ transaction.date | date:'h:mm a' }}</span>\n                </div>\n              </div>\n            </td>\n          </tr>\n        </tbody>\n      </table>\n      \n      <!-- Empty State -->\n      <div *ngIf=\"transactions.length === 0\" class=\"empty-state\">\n        <div class=\"empty-content\">\n          <div class=\"empty-icon\">\n            <i class=\"fas fa-receipt\"></i>\n          </div>\n          <h3 class=\"empty-title\">No Transactions Found</h3>\n          <p class=\"empty-message\">\n            {{ isAdmin() ? 'No transactions match your current filters' : 'You have no transactions to display' }}\n          </p>\n          <button *ngIf=\"hasActiveFilters()\" class=\"clear-filters-btn\" (click)=\"clearFilters()\">\n            <i class=\"fas fa-times\"></i>\n            Clear Filters\n          </button>\n        </div>\n      </div>\n    </div>\n  </div>\n</div>"

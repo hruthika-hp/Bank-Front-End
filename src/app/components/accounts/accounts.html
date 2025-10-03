@@ -1,0 +1,441 @@
+<div class="accounts-container">
+  <div class="container-fluid">
+    <div class="container">
+      <!-- Enhanced Header Section -->
+      <div class="accounts-header">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h1 class="display-5 fw-bold mb-2">
+              <i class="fas fa-university me-3"></i>Account Management
+            </h1>
+            <p class="text-muted mb-0">Manage customer accounts and transactions</p>
+          </div>
+          <div *ngIf="isAdmin()">
+            <button class="btn btn-primary btn-lg add-account-btn" (click)="openAddModal()">
+              <i class="fas fa-plus me-2"></i>Add New Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Success/Error Messages -->
+      <div *ngIf="success" class="alert alert-success alert-modern success-alert">
+        <i class="fas fa-check-circle me-2"></i>{{success}}
+      </div>
+      <div *ngIf="error" class="alert alert-danger alert-modern error-alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>{{error}}
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <div class="loading-spinner">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading accounts...</span>
+          </div>
+          <p class="mt-3 text-muted">Loading accounts...</p>
+        </div>
+      </div>
+
+      <!-- Accounts Content -->
+      <div *ngIf="!loading" class="accounts-content">
+        <!-- Stats Cards for Admin -->
+        <div *ngIf="isAdmin() && accounts.length > 0" class="row mb-4">
+          <div class="col-md-3 mb-3">
+            <div class="stat-card">
+              <div class="stat-icon bg-primary">
+                <i class="fas fa-users"></i>
+              </div>
+              <div class="stat-info">
+                <h3>{{accounts.length}}</h3>
+                <p>Total Accounts</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <div class="stat-card">
+              <div class="stat-icon bg-success">
+                <i class="fas fa-dollar-sign"></i>
+              </div>
+              <div class="stat-info">
+                <h3>{{formatCurrency(getTotalBalance())}}</h3>
+                <p>Total Balance</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <div class="stat-card">
+              <div class="stat-icon bg-info">
+                <i class="fas fa-piggy-bank"></i>
+              </div>
+              <div class="stat-info">
+                <h3>{{getSavingsAccountsCount()}}</h3>
+                <p>Savings Accounts</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <div class="stat-card">
+              <div class="stat-icon bg-warning">
+                <i class="fas fa-credit-card"></i>
+              </div>
+              <div class="stat-info">
+                <h3>{{getCurrentAccountsCount()}}</h3>
+                <p>Current Accounts</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modern Table Card -->
+        <div class="card accounts-table-card">
+          <div class="card-header">
+            <h5 class="mb-0">
+              <i class="fas fa-table me-2"></i>Accounts Overview
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover modern-table mb-0">
+                <thead class="table-header">
+                  <tr>
+                    <th><i class="fas fa-hashtag me-2"></i>Account ID</th>
+                    <th><i class="fas fa-user me-2"></i>Customer</th>
+                    <th><i class="fas fa-tag me-2"></i>Account Type</th>
+                    <th><i class="fas fa-wallet me-2"></i>Balance</th>
+                    <th class="text-center"><i class="fas fa-cogs me-2"></i>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let account of accounts; let i = index" class="table-row" [class.row-even]="i % 2 === 0">
+                    <td class="fw-semibold text-primary">#{{account.id}}</td>
+                    <td>
+                      <div class="customer-info">
+                        <i class="fas fa-user-circle me-2 text-muted"></i>
+                        {{getCustomerName(account.customerId)}}
+                      </div>
+                    </td>
+                    <td>
+                      <span class="account-type-badge" 
+                            [class.badge-savings]="account.accountType.toUpperCase() === 'SAVINGS'"
+                            [class.badge-current]="account.accountType.toUpperCase() === 'CURRENT'"
+                            [class.badge-checking]="account.accountType.toUpperCase() === 'CHECKING'"
+                            [class.badge-business]="account.accountType.toUpperCase() === 'BUSINESS'">
+                        <i class="fas fa-circle me-1"></i>{{account.accountType.toUpperCase()}}
+                      </span>
+                    </td>
+                    <td class="fw-bold balance-amount">{{formatCurrency(account.balance)}}</td>
+                    <td>
+                      <div class="action-buttons">
+                        <button class="btn btn-outline-primary btn-sm action-btn" 
+                                (click)="openViewModal(account)"
+                                title="View Details">
+                          <i class="fas fa-eye"></i>
+                        </button>
+                        <button *ngIf="!isAdmin()" 
+                                class="btn btn-outline-success btn-sm action-btn" 
+                                (click)="openDepositModal(account)"
+                                title="Deposit">
+                          <i class="fas fa-plus"></i>
+                        </button>
+                        <button *ngIf="!isAdmin()" 
+                                class="btn btn-outline-warning btn-sm action-btn" 
+                                (click)="openWithdrawModal(account)"
+                                title="Withdraw">
+                          <i class="fas fa-minus"></i>
+                        </button>
+                        <button class="btn btn-outline-info btn-sm action-btn" 
+                                (click)="openTransactionsModal(account)"
+                                title="Transactions">
+                          <i class="fas fa-history"></i>
+                        </button>
+                        <button *ngIf="isAdmin()" 
+                                class="btn btn-outline-secondary btn-sm action-btn" 
+                                (click)="openEditModal(account)"
+                                title="Edit">
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button *ngIf="isAdmin()" 
+                                class="btn btn-outline-danger btn-sm action-btn" 
+                                (click)="onDeleteAccount(account)"
+                                title="Delete">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="accounts.length === 0" class="empty-state">
+          <div class="text-center py-5">
+            <i class="fas fa-university fa-4x text-muted mb-4"></i>
+            <h4 class="text-muted mb-3">No Accounts Found</h4>
+            <p class="text-muted mb-4">
+              <span *ngIf="isAdmin()">Start by creating your first customer account.</span>
+              <span *ngIf="!isAdmin()">You don't have any accounts yet.</span>
+            </p>
+            <button *ngIf="isAdmin()" class="btn btn-primary" (click)="openAddModal()">
+              <i class="fas fa-plus me-2"></i>Create First Account
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Account Modal -->
+<div *ngIf="showAddModal" class="modal show d-block">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Add New Account</h5>
+        <button type="button" class="btn-close" (click)="closeAddModal()"></button>
+      </div>
+      <form [formGroup]="accountForm" (ngSubmit)="onAddAccount()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="customerId" class="form-label">Customer</label>
+            <select class="form-control" id="customerId" formControlName="customerId">
+              <option value="">Select Customer</option>
+              <option *ngFor="let customer of customers" [value]="customer.id">
+                {{customer.name}}
+              </option>
+            </select>
+            <div *ngIf="f['customerId'].errors && f['customerId'].touched" class="text-danger">
+              Customer is required
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="accountType" class="form-label">Account Type</label>
+            <select class="form-control" id="accountType" formControlName="accountType">
+              <option value="">Select Type</option>
+              <option value="SAVINGS">Savings</option>
+              <option value="CURRENT">Current</option>
+              <option value="CHECKING">Checking</option>
+              <option value="BUSINESS">Business</option>
+            </select>
+            <div *ngIf="f['accountType'].errors && f['accountType'].touched" class="text-danger">
+              Account type is required
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="initialBalance" class="form-label">Initial Balance</label>
+            <input type="number" class="form-control" id="initialBalance" 
+                   formControlName="initialBalance" step="0.01" min="0">
+            <div *ngIf="f['initialBalance'].errors && f['initialBalance'].touched" class="text-danger">
+              Valid initial balance is required
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeAddModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!accountForm.valid">
+            Add Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Account Modal -->
+<div *ngIf="showEditModal" class="modal show d-block">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Account</h5>
+        <button type="button" class="btn-close" (click)="closeEditModal()"></button>
+      </div>
+      <form [formGroup]="accountForm" (ngSubmit)="onEditAccount()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="editCustomerId" class="form-label">Customer</label>
+            <select class="form-control" id="editCustomerId" formControlName="customerId">
+              <option *ngFor="let customer of customers" [value]="customer.id">
+                {{customer.name}}
+              </option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="editAccountType" class="form-label">Account Type</label>
+            <select class="form-control" id="editAccountType" formControlName="accountType">
+              <option value="">Select Type</option>
+              <option value="SAVINGS">Savings</option>
+              <option value="CURRENT">Current</option>
+              <option value="CHECKING">Checking</option>
+              <option value="BUSINESS">Business</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="editInitialBalance" class="form-label">Balance</label>
+            <input type="number" class="form-control" id="editInitialBalance" 
+                   formControlName="initialBalance" step="0.01" min="0">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="!accountForm.valid">
+            Update Account
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- View Account Modal -->
+<div *ngIf="showViewModal" class="modal show d-block">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Account Details</h5>
+        <button type="button" class="btn-close" (click)="closeViewModal()"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedAccount">
+        <p><strong>Account ID:</strong> {{selectedAccount.id}}</p>
+        <p><strong>Customer:</strong> {{getCustomerName(selectedAccount.customerId)}}</p>
+        <p><strong>Account Type:</strong> {{selectedAccount.accountType}}</p>
+        <p><strong>Balance:</strong> {{formatCurrency(selectedAccount.balance)}}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeViewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div *ngIf="showDepositModal" class="modal show d-block">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Deposit Money</h5>
+        <button type="button" class="btn-close" (click)="closeDepositModal()"></button>
+      </div>
+      <form [formGroup]="transactionForm" (ngSubmit)="onDeposit()">
+        <div class="modal-body" *ngIf="selectedAccount">
+          <p><strong>Account:</strong> {{selectedAccount.accountType}} ({{selectedAccount.id}})</p>
+          <p><strong>Current Balance:</strong> {{formatCurrency(selectedAccount.balance)}}</p>
+          
+          <div class="mb-3">
+            <label for="depositAmount" class="form-label">Deposit Amount</label>
+            <input type="number" class="form-control" id="depositAmount" 
+                   formControlName="amount" step="0.01" min="0.01">
+            <div *ngIf="tf['amount'].errors && tf['amount'].touched" class="text-danger">
+              Valid amount is required
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="depositDescription" class="form-label">Description</label>
+            <input type="text" class="form-control" id="depositDescription" 
+                   formControlName="description">
+            <div *ngIf="tf['description'].errors && tf['description'].touched" class="text-danger">
+              Description is required
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDepositModal()">Cancel</button>
+          <button type="submit" class="btn btn-success" [disabled]="!transactionForm.valid">
+            Deposit
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div *ngIf="showWithdrawModal" class="modal show d-block">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Withdraw Money</h5>
+        <button type="button" class="btn-close" (click)="closeWithdrawModal()"></button>
+      </div>
+      <form [formGroup]="transactionForm" (ngSubmit)="onWithdraw()">
+        <div class="modal-body" *ngIf="selectedAccount">
+          <p><strong>Account:</strong> {{selectedAccount.accountType}} ({{selectedAccount.id}})</p>
+          <p><strong>Available Balance:</strong> {{formatCurrency(selectedAccount.balance)}}</p>
+          
+          <div class="mb-3">
+            <label for="withdrawAmount" class="form-label">Withdrawal Amount</label>
+            <input type="number" class="form-control" id="withdrawAmount" 
+                   formControlName="amount" step="0.01" min="0.01" [max]="selectedAccount.balance">
+            <div *ngIf="tf['amount'].errors && tf['amount'].touched" class="text-danger">
+              Valid amount is required
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="withdrawDescription" class="form-label">Description</label>
+            <input type="text" class="form-control" id="withdrawDescription" 
+                   formControlName="description">
+            <div *ngIf="tf['description'].errors && tf['description'].touched" class="text-danger">
+              Description is required
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeWithdrawModal()">Cancel</button>
+          <button type="submit" class="btn btn-warning" [disabled]="!transactionForm.valid">
+            Withdraw
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Transactions Modal -->
+<div *ngIf="showTransactionsModal" class="modal show d-block">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Transaction History</h5>
+        <button type="button" class="btn-close" (click)="closeTransactionsModal()"></button>
+      </div>
+      <div class="modal-body" *ngIf="selectedAccount">
+        <p><strong>Account:</strong> {{selectedAccount.accountType}} ({{selectedAccount.id}})</p>
+        
+        <div *ngIf="transactions.length === 0" class="text-center">
+          <p>No transactions found for this account.</p>
+        </div>
+        
+        <div *ngIf="transactions.length > 0" class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Description</th>
+                <th>Balance After</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let transaction of transactions">
+                <td>{{transaction.date | date:'short'}}</td>
+                <td>
+                  <span class="badge" [class]="transaction.type === 'DEPOSIT' ? 'bg-success' : 'bg-warning'">
+                    {{transaction.type}}
+                  </span>
+                </td>
+                <td>{{formatCurrency(transaction.amount)}}</td>
+                <td>{{transaction.description}}</td>
+                <td>{{formatCurrency(transaction.balance || 0)}}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeTransactionsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

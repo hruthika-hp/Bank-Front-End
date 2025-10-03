@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .success {
+            color: green;
+            background-color: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .error {
+            color: red;
+            background-color: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Bank Management Backend Connection Test</h1>
+        
+        <div class="test-section">
+            <h3>1. Test Backend Connection</h3>
+            <button onclick="testConnection()">Test Connection</button>
+            <div id="connectionResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Test API Endpoints</h3>
+            <button onclick="testEndpoint('/customers', 'GET')">Test Customers</button>
+            <button onclick="testEndpoint('/accounts/customer/1', 'GET')">Test Accounts</button>
+            <button onclick="testEndpoint('/transactions/account/1', 'GET')">Test Transactions</button>
+            <div id="endpointResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Test Authentication</h3>
+            <input type="text" id="username" placeholder="Username (try: admin)" style="margin: 5px; padding: 8px;">
+            <input type="password" id="password" placeholder="Password (try: admin123)" style="margin: 5px; padding: 8px;">
+            <button onclick="testLogin()">Test Login</button>
+            <div id="loginResult"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Create Test Customer</h3>
+            <input type="text" id="customerName" placeholder="Customer Name" style="margin: 5px; padding: 8px;">
+            <input type="email" id="customerEmail" placeholder="Customer Email" style="margin: 5px; padding: 8px;">
+            <input type="text" id="customerPhone" placeholder="Phone" style="margin: 5px; padding: 8px;">
+            <button onclick="testCreateCustomer()">Create Customer</button>
+            <div id="customerResult"></div>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = 'http://localhost:8080';
+
+        async function testConnection() {
+            const resultDiv = document.getElementById('connectionResult');
+            resultDiv.innerHTML = '⏳ Testing connection...';
+            
+            try {
+                const response = await fetch(baseUrl, { method: 'GET' });
+                if (response.ok) {
+                    resultDiv.innerHTML = '<div class="success">✅ Backend is running on port 8080!</div>';
+                } else {
+                    resultDiv.innerHTML = `<div class="error">⚠️ Backend returned status: ${response.status}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Cannot connect to backend. Make sure your Spring Boot application is running on port 8080.</div><div class="result">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testEndpoint(endpoint, method = 'GET') {
+            const resultDiv = document.getElementById('endpointResult');
+            resultDiv.innerHTML = `⏳ Testing ${endpoint}...`;
+            
+            try {
+                const response = await fetch(baseUrl + endpoint, { 
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                const text = await response.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    data = text;
+                }
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="success">✅ ${endpoint} works!</div><div class="result">${JSON.stringify(data, null, 2)}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">⚠️ ${endpoint} returned status: ${response.status}</div><div class="result">${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error testing ${endpoint}</div><div class="result">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testLogin() {
+            const username = document.getElementById('username').value || 'admin';
+            const password = document.getElementById('password').value || 'admin123';
+            const resultDiv = document.getElementById('loginResult');
+            
+            resultDiv.innerHTML = '⏳ Testing login...';
+            
+            try {
+                const response = await fetch(baseUrl + '/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="success">✅ Login successful!</div><div class="result">${JSON.stringify(data, null, 2)}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">⚠️ Login failed: ${response.status}</div><div class="result">${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Login error</div><div class="result">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function testCreateCustomer() {
+            const name = document.getElementById('customerName').value || 'Test Customer';
+            const email = document.getElementById('customerEmail').value || 'test@example.com';
+            const phone = document.getElementById('customerPhone').value || '1234567890';
+            const resultDiv = document.getElementById('customerResult');
+            
+            resultDiv.innerHTML = '⏳ Creating customer...';
+            
+            try {
+                const response = await fetch(baseUrl + '/customers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ name, email, phone })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<div class="success">✅ Customer created successfully!</div><div class="result">${JSON.stringify(data, null, 2)}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">⚠️ Failed to create customer: ${response.status}</div><div class="result">${JSON.stringify(data, null, 2)}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Error creating customer</div><div class="result">Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

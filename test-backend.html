@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backend API Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .result { background: #f5f5f5; padding: 10px; margin: 10px 0; }
+        button { padding: 8px 16px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Bank Management Backend API Test</h1>
+    
+    <div class="section">
+        <h3>Authentication Test</h3>
+        <button onclick="testLogin()">Test Login (admin/admin123)</button>
+        <div id="authResult" class="result"></div>
+    </div>
+    
+    <div class="section">
+        <h3>Customers Test</h3>
+        <button onclick="testCustomers()">Get All Customers</button>
+        <div id="customersResult" class="result"></div>
+    </div>
+    
+    <div class="section">
+        <h3>Accounts Test</h3>
+        <button onclick="testAccounts()">Get Customer 1 Accounts</button>
+        <div id="accountsResult" class="result"></div>
+    </div>
+    
+    <div class="section">
+        <h3>Transactions Test</h3>
+        <button onclick="testTransactions()">Get Account 1 Transactions</button>
+        <div id="transactionsResult" class="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080';
+        
+        async function testLogin() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username: 'admin', password: 'admin123'})
+                });
+                const data = await response.json();
+                document.getElementById('authResult').innerHTML = `
+                    <strong>Status:</strong> ${response.status}<br>
+                    <strong>Response:</strong> ${JSON.stringify(data, null, 2)}
+                `;
+            } catch (error) {
+                document.getElementById('authResult').innerHTML = `<strong>Error:</strong> ${error}`;
+            }
+        }
+        
+        async function testCustomers() {
+            try {
+                const response = await fetch(`${API_BASE}/customers`);
+                const data = await response.json();
+                document.getElementById('customersResult').innerHTML = `
+                    <strong>Status:</strong> ${response.status}<br>
+                    <strong>Count:</strong> ${data.length}<br>
+                    <strong>Data:</strong> ${JSON.stringify(data, null, 2)}
+                `;
+            } catch (error) {
+                document.getElementById('customersResult').innerHTML = `<strong>Error:</strong> ${error}`;
+            }
+        }
+        
+        async function testAccounts() {
+            try {
+                const response = await fetch(`${API_BASE}/accounts/customer/1`);
+                const data = await response.json();
+                document.getElementById('accountsResult').innerHTML = `
+                    <strong>Status:</strong> ${response.status}<br>
+                    <strong>Count:</strong> ${data.length}<br>
+                    <strong>Data:</strong> ${JSON.stringify(data, null, 2)}
+                `;
+            } catch (error) {
+                document.getElementById('accountsResult').innerHTML = `<strong>Error:</strong> ${error}`;
+            }
+        }
+        
+        async function testTransactions() {
+            try {
+                const response = await fetch(`${API_BASE}/transactions/account/1`);
+                const data = await response.json();
+                document.getElementById('transactionsResult').innerHTML = `
+                    <strong>Status:</strong> ${response.status}<br>
+                    <strong>Count:</strong> ${data.length}<br>
+                    <strong>Data:</strong> ${JSON.stringify(data, null, 2)}
+                `;
+            } catch (error) {
+                document.getElementById('transactionsResult').innerHTML = `<strong>Error:</strong> ${error}`;
+            }
+        }
+    </script>
+</body>
+</html>
